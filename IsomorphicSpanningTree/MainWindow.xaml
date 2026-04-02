@@ -1,0 +1,120 @@
+﻿<Window x:Class="IsomorphicSpanningTree.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:IsomorphicSpanningTree.ViewModels"
+        xmlns:controls="clr-namespace:IsomorphicSpanningTree.Controls"
+        xmlns:converters="clr-namespace:IsomorphicSpanningTree.Converter"
+        Title="Поиск изоморфного остовного дерева"
+        Height="800" Width="1000"
+        WindowStartupLocation="CenterScreen">
+    <Window.DataContext>
+        <local:MainViewModel />
+    </Window.DataContext>
+
+    <Window.Resources>
+        <converters:BoolToStatusConverter x:Key="BoolToStatusConverter"/>
+    </Window.Resources>
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Ввод числа вершин -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+            <TextBlock Text="Количество вершин (n):" VerticalAlignment="Center" Margin="0,0,5,0"/>
+            <TextBox Text="{Binding VertexCount, UpdateSourceTrigger=PropertyChanged}" Width="50" VerticalAlignment="Center"/>
+        </StackPanel>
+
+        <!-- Область ввода рёбер -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="10"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Граф J -->
+            <Border BorderBrush="Gray" BorderThickness="1" Padding="5">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Text="Граф J (рёбра)" FontWeight="Bold" Margin="0,0,0,5"/>
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,5">
+                        <Button Content="➕ Добавить ребро" Command="{Binding AddEdgeJCommand}" Margin="0,0,5,0"/>
+                        <Button Content="➖ Удалить последнее" Command="{Binding RemoveLastEdgeJCommand}"/>
+                    </StackPanel>
+
+                    <DataGrid Grid.Row="2" ItemsSource="{Binding EdgesJ}" AutoGenerateColumns="False" CanUserAddRows="False">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="U" Binding="{Binding U, UpdateSourceTrigger=LostFocus}"/>
+                            <DataGridTextColumn Header="V" Binding="{Binding V, UpdateSourceTrigger=LostFocus}"/>
+                            <DataGridTextColumn Header="Статус" Binding="{Binding IsValid, Converter={StaticResource BoolToStatusConverter}}" IsReadOnly="True"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </Border>
+
+            <!-- Разделитель -->
+            <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Center"/>
+
+            <!-- Дерево T -->
+            <Border Grid.Column="2" BorderBrush="Gray" BorderThickness="1" Padding="5">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Text="Дерево T (образец)" FontWeight="Bold" Margin="0,0,0,5"/>
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,5">
+                        <Button Content="➕ Добавить ребро" Command="{Binding AddEdgeTCommand}" Margin="0,0,5,0"/>
+                        <Button Content="➖ Удалить последнее" Command="{Binding RemoveLastEdgeTCommand}"/>
+                    </StackPanel>
+
+                    <DataGrid Grid.Row="2" ItemsSource="{Binding EdgesT}" AutoGenerateColumns="False" CanUserAddRows="False">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="U" Binding="{Binding U, UpdateSourceTrigger=LostFocus}"/>
+                            <DataGridTextColumn Header="V" Binding="{Binding V, UpdateSourceTrigger=LostFocus}"/>
+                            <DataGridTextColumn Header="Статус" Binding="{Binding IsValid, Converter={StaticResource BoolToStatusConverter}}" IsReadOnly="True"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Вкладки с визуализацией -->
+        <TabControl Grid.Row="2" Margin="0,10,0,10">
+            <TabItem Header="Граф J">
+                <controls:GraphVisualizer VertexCount="{Binding VertexCount}" Edges="{Binding GraphJEdges}"/>
+            </TabItem>
+            <TabItem Header="Дерево T">
+                <controls:GraphVisualizer VertexCount="{Binding VertexCount}" Edges="{Binding TreeTEdges}"/>
+            </TabItem>
+            <TabItem Header="Результат">
+                <controls:GraphVisualizer VertexCount="{Binding VertexCount}" Edges="{Binding ResultEdges}"/>
+            </TabItem>
+        </TabControl>
+
+        <!-- Кнопка поиска -->
+        <Button Grid.Row="3" Content="🔍 Найти изоморфное остовное дерево"
+                Command="{Binding FindCommand}" Margin="0,5,0,5" Padding="10,5"/>
+
+        <!-- Результат текстом -->
+        <Border Grid.Row="4" BorderBrush="LightGray" BorderThickness="1" Padding="5">
+            <StackPanel>
+                <TextBlock Text="{Binding ResultMessage}" FontWeight="Bold" Margin="0,0,0,5"/>
+                <TextBox Text="{Binding ResultTree}" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Height="100" FontFamily="Consolas"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
